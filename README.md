@@ -1,5 +1,12 @@
 # carapace-detection-rules
 
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/carapace-logo-v2-reverse.png">
+    <img src="assets/carapace-logo-v2.png" alt="Carapace" width="380">
+  </picture>
+</p>
+
 Maintained detection rule packs for the first Carapace slice.
 
 Support Carapace on Patreon: <https://www.patreon.com/carapacehq>
@@ -47,11 +54,15 @@ Each rule ships with the minimum metadata locked in the steering backlog:
 
 ## Local Usage
 
-Install the starter rule pack:
+The candidate targets Node.js 24.x with npm 11.x. The package uses ESM and JSON import attributes; other Node/npm versions have not been validated for this candidate.
+
+After package publication, registry installation will use:
 
 ```bash
 npm install @carapacehq/detection-rules
 ```
+
+Registry installation is not the verified distribution route for the current pre-publication candidate. Use the [public source quick start](https://github.com/CarapaceHQ/carapace-playground#development) to run the current demo. Release checks separately verify packed tarball consumption.
 
 Evaluate a sequence of Carapace events:
 
@@ -71,6 +82,12 @@ The returned outcome includes:
 - `action`
 
 The `hits` array is intended to be receipt-safe metadata: rule id, title, severity, event type, flags, score contribution, and suggested action.
+
+Each hit has its own flags array. Editing a returned hit leaves the rule pack and later evaluations unchanged.
+
+Time-window rules count events from the start of the window through the current event, inclusive. They ignore later events and missing or unparseable timestamps. A current event without a usable timestamp cannot trigger a time-window rule.
+
+The evaluator recommends an action; it does not apply enforcement or observe execution outcomes. A match describes the configured heuristic, not authenticated identity or proof of malicious intent. The numeric score is an aggregate rule contribution, not a probability of maliciousness.
 
 ## Development
 

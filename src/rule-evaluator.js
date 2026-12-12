@@ -5,13 +5,8 @@ export const ACTION_PRECEDENCE = {
   block: 3,
 };
 
-function toTimestamp(value) {
-  return Date.parse(value || "");
-}
-
 function eventTimestamp(event) {
-  const ts = toTimestamp(event?.ts);
-  return Number.isNaN(ts) ? 0 : ts;
+  return typeof event?.ts === "string" ? Date.parse(event.ts) : NaN;
 }
 
 function actorKey(event) {
@@ -24,7 +19,11 @@ function requestKey(event) {
 
 function withinWindow(events, currentEvent, windowMs) {
   const currentTs = eventTimestamp(currentEvent);
-  return events.filter((event) => currentTs - eventTimestamp(event) <= windowMs);
+  if (!Number.isFinite(currentTs)) return [];
+  return events.filter((event) => {
+    const age = currentTs - eventTimestamp(event);
+    return age >= 0 && age <= windowMs;
+  });
 }
 
 function countDistinctPaths(events) {
@@ -163,7 +162,7 @@ export function createRuleEvaluator({ rules }) {
           title: rule.title,
           severity: rule.severity,
           eventType: event.type,
-          flags: rule.outputFlags,
+          flags: [...(rule.outputFlags ?? [])],
           scoreContribution: rule.scoreContribution,
           suggestedAction: rule.suggestedAction,
         });
